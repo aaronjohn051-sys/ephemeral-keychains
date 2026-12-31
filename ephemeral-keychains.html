@@ -1,0 +1,207 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ephemeral Shop · Keychain inserts</title>
+<style>
+:root{--ink:#241a38;--mute:#6d6482;--line:#e4def0;--bg:#f1eef8;--card:#fff;--accent:#6236c9;--soft:#ede6fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{padding:20px 24px 0;max-width:1140px;margin:auto}
+h1{font:600 28px/1.15 "Avenir Next",system-ui;margin:0;letter-spacing:-.5px}
+header p{margin:4px 0;color:var(--mute)}
+main{max-width:1140px;margin:auto;padding:18px 24px 40px;display:grid;grid-template-columns:370px minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 12px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px;min-width:0}
+input,select{width:100%;font-size:16px;margin-top:4px;accent-color:var(--accent)}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+label{display:block;font-weight:600;font-size:13px}
+.row{display:flex;gap:8px;margin-top:10px;align-items:end}
+.row>*{flex:1}
+.chips,#slots{display:flex;gap:7px;flex-wrap:wrap}
+.chips button{border-radius:99px;padding:7px 13px}
+[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.step{display:flex;gap:6px;margin-top:4px}
+.step input{margin:0;text-align:center}
+.step button{width:44px;flex:none;font-size:18px}
+#slots{margin-bottom:12px;max-height:132px;overflow:auto}
+#slots button{width:56px;height:56px;padding:0;background-size:cover;background-position:center;position:relative}
+#slots span{position:absolute;right:2px;bottom:2px;background:var(--card);border-radius:6px;padding:0 4px;font-size:10px}
+#slots [aria-pressed=true]{outline:2px solid var(--accent)}
+#sample{display:block;width:100%;height:220px;background:var(--bg);border-radius:12px;touch-action:none;cursor:move}
+small,.note{color:var(--mute);font-size:12px}
+#preview svg{display:block;width:100%;background:#fff;border-radius:6px;box-shadow:0 10px 30px #2a125524;margin-bottom:16px}
+#preview [data-k]{cursor:pointer}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#count{font-weight:600}
+#pick{display:none}
+@media(max-width:780px){main{display:block;padding:14px}header{padding:16px 14px 0}}
+@media(prefers-color-scheme:dark){:root{--ink:#f1edfa;--mute:#aaa1c0;--line:#383049;--bg:#141019;--card:#1f1a29;--accent:#8b63ee;--soft:#33265a}}
+button,input,select{min-height:44px}
+button{touch-action:manipulation}
+.row>label{min-width:0}
+input[type=range]{padding:0}
+#tabs{display:none}
+@media screen and (min-width:781px){
+section{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:0 10px}
+#preview{max-width:640px;margin:auto}
+}
+@media screen and (min-width:1500px){main,header{max-width:1400px}#preview{max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;align-items:start}}
+@media screen and (max-width:780px){
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1{font-size:23px}
+section,body.viewing aside{display:none}
+body.viewing section{display:block}
+.card{padding:14px}
+.chips{flex-wrap:nowrap;overflow-x:auto;padding:3px}
+.chips button{flex:none}
+#sample{height:min(300px,42vh)}
+#tabs{display:flex;gap:8px;position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#tabs button{flex:1}
+.bar button{display:none}
+}
+@page{size:A4;margin:0}
+@media print{header,aside,.bar,.hint,#tabs{display:none!important}body,main,section{display:block;margin:0;padding:0;background:#fff}#preview svg{width:210mm;height:296.8mm;margin:0;border-radius:0;box-shadow:none;break-inside:avoid}#preview svg+svg{break-before:page}}
+</style>
+<header><h1>Keychain inserts</h1><p>Ephemeral Shop: add photos, choose how many, print on A4.</p></header>
+<main><aside>
+<div class="card"><h2>Shape and size</h2><div class="chips" id="shapes"></div>
+<div class="row"><label>Width (mm)<input type="number" id="w" min="15" max="65" step=".1"></label><label>Height (mm)<input type="number" id="h" min="15" max="65" step=".1"></label></div>
+<p class="note" id="note"></p></div>
+<div class="card"><h2>Photos and copies</h2>
+<label>How many different photos<span class="step"><button data-step="n" data-d="-1" aria-label="Fewer photos">−</button><input type="number" id="n" min="1" max="30"><button data-step="n" data-d="1" aria-label="More photos">+</button></span></label>
+<div class="row"><div id="slots"></div></div>
+<svg id="sample"></svg><small>Drag to position. Tap a thumbnail to edit that photo.</small>
+<div class="row"><button class="primary" id="add">Choose photos</button><button id="clear">Remove photo</button></div>
+<div class="row"><label>Zoom<input type="range" id="zoom" min="1" max="4" step=".01"></label></div>
+<div class="row"><label>Copies of this photo<span class="step"><button data-step="qty" data-d="-1" aria-label="Fewer copies">−</button><input type="number" id="qty" min="0" max="200"><button data-step="qty" data-d="1" aria-label="More copies">+</button></span></label></div>
+<div class="row"><button id="all">Use this count for all photos</button></div>
+<div class="row"><label>Slots without a picture<select id="empty"><option value="repeat">Repeat my photos</option><option value="blank">Leave blank</option><option value="skip">Don’t print them</option></select></label></div>
+<input type="file" id="pick" accept="image/*" multiple></div>
+<div class="card"><h2>Page setup</h2>
+<label>Shapes on the paper<select id="combine"><option value="">Only the shape I’m editing</option><option value="1">Combine several shapes</option></select></label>
+<div class="chips" id="mix" style="margin-top:8px"></div>
+<div class="row"><label>Margin (mm)<input id="margin" type="number" min="0" max="15" step=".5"></label><label>Gap (mm)<input id="gap" type="number" min="0" max="5" step=".1"></label></div>
+<div class="row"><button id="lines">Cut lines</button><button id="save">Save editable copy</button></div>
+<p class="note">Print on A4 portrait at 100% scale, with margins and headers off. Test on plain paper first.</p></div>
+</aside>
+<section><div class="bar"><span id="count"></span><button class="primary" onclick="window.print()">Print / PDF</button></div><div id="preview"></div></section></main>
+<nav id="tabs"><button id="toEdit" aria-pressed="true">Edit</button><button id="toView" aria-pressed="false">Preview</button><button class="primary" onclick="window.print()">Print / PDF</button></nav>
+<script id="data" type="application/json">null</script>
+<script>
+const $=id=>document.getElementById(id)
+const names=['Square','Octagonal','Rectangle','Round','Heart'],defaults=[[33,33],[31,46],[28,48],[36,36],[42,43]]
+const state=JSON.parse($('data').textContent)||{kind:0,index:0,counts:[1,1,1,1,1],sizes:defaults,frames:{},margin:5,gap:0,lines:true}
+let slots=[],current,drag
+const cache=new Map()
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,+v||0))
+function src(u){
+if(!cache.has(u)){const raw=atob(u.split(',')[1]);cache.set(u,URL.createObjectURL(new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:'image/jpeg'})))}
+return cache.get(u)}
+const frameAt=(i,j)=>state.frames[i+'-'+j]??={i,z:1,x:0,y:0,url:'',qty:2}
+function setup(){
+const i=state.kind
+slots=Array.from({length:state.counts[i]},(_,j)=>frameAt(i,j))
+state.index=clamp(state.index,0,slots.length-1);current=slots[state.index]
+;[...$('shapes').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
+$('n').value=slots.length;$('qty').value=current.qty;$('zoom').value=current.z
+$('w').value=state.sizes[i][0];$('h').value=state.sizes[i][1];$('margin').value=state.margin;$('gap').value=state.gap
+$('empty').value=state.empty||'repeat'
+$('combine').value=state.combine?'1':''
+$('mix').replaceChildren(...(state.combine?names:[]).map((name,k)=>{
+const c=document.createElement('button');c.textContent=name;c.setAttribute('aria-pressed',!!state.pick[k])
+c.onclick=()=>{state.pick[k]=!state.pick[k];setup()}
+return c}))
+$('lines').setAttribute('aria-pressed',state.lines)
+$('note').textContent=[0,3].includes(i)?'Size from your reference.':'Estimated size. Measure the inner recess before printing.'
+$('slots').replaceChildren(...slots.map((f,k)=>{
+const b=document.createElement('button'),s=document.createElement('span')
+s.textContent='×'+f.qty;b.append(s);b.setAttribute('aria-label','Photo '+(k+1));b.setAttribute('aria-pressed',k===state.index)
+if(f.url)b.style.backgroundImage=`url(${src(f.url)})`;else b.prepend(String(k+1))
+b.onclick=()=>{state.index=k;setup()}
+return b}))
+render()}
+function shape(i,w,h){
+if(i===3)return `<ellipse cx="${w/2}" cy="${h/2}" rx="${w/2}" ry="${h/2}"/>`
+if(i===4)return `<path transform="scale(${w/100} ${h/100})" vector-effect="non-scaling-stroke" d="M50 6C26-9.67 0 7 0 37C0 61 14 66 50 100C86 66 100 61 100 37C100 7 74-9.67 50 6Z"/>`
+return `<rect width="${w}" height="${h}"/>`}
+function dims(f){
+const [w,h]=state.sizes[f.i],a=f.aspect||1,W=Math.max(w,h*a)*f.z
+return [w,h,W,W/a]}
+function frame(f,x,y,id,k){
+const [w,h,W,H]=dims(f),s=shape(f.i,w,h)
+const fill=f.url?`<image href="${src(f.url)}" x="${(w-W)*(1-f.x)/2}" y="${(h-H)*(1-f.y)/2}" width="${W}" height="${H}" preserveAspectRatio="none"/>`
+:`<g class="hint" fill="${f===current?'#ddd0fb':'#f4f1fb'}">${s}<text x="${w/2}" y="${h/2+2}" text-anchor="middle" font-size="6" fill="#6236c9">${k+1}</text></g>`
+return `<g transform="translate(${x} ${y})" data-k="${k}" data-i="${f.i}"><clipPath id="${id}">${s}</clipPath><g fill="transparent">${s}</g><g clip-path="url(#${id})">${fill}</g><g fill="none" stroke="#888" stroke-width="${f.i===4?.55:.14}" class="${state.lines?'':'hint'}">${s}</g></g>`}
+function render(){
+const m=state.margin,g=state.gap,pages=[''],mode=state.empty||'repeat',items=[]
+const use=state.combine?names.map((_,i)=>i).filter(i=>state.pick[i]):[state.kind]
+for(const i of use){
+const list=Array.from({length:state.counts[i]},(_,j)=>frameAt(i,j)),filled=list.filter(f=>f.url)
+list.forEach((f,k)=>{if(!f.url&&mode==='skip')return
+const art=!f.url&&mode==='repeat'&&filled.length?filled[k%filled.length]:f
+for(let j=0;j<f.qty;j++)items.push({art,k})})}
+items.sort((p,q)=>state.sizes[q.art.i][1]-state.sizes[p.art.i][1])
+let x=m,y=m,row=0,total=0
+for(const {art,k} of items){
+const [w,h]=state.sizes[art.i]
+if(x+w>210-m+.001){x=m;y+=row+g;row=0}
+if(y+h>297-m+.001){pages.push('');x=y=m;row=0}
+pages[pages.length-1]+=frame(art,x,y,'p'+total++,k);x+=w+g;row=Math.max(row,h)}
+$('preview').innerHTML=pages.map(p=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297">${p}</svg>`).join('')
+const [w,h]=dims(current)
+$('sample').setAttribute('viewBox',`-2 -2 ${w+4} ${h+4}`)
+$('sample').innerHTML=frame(current,0,0,'focus',state.index)
+$('count').textContent=`${total} insert${total===1?'':'s'} on ${pages.length} A4 sheet${pages.length>1?'s':''}`}
+names.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{state.kind=i;state.index=0;setup()};$('shapes').append(b)})
+function setValue(id,v){
+if(id==='n')state.counts[state.kind]=Math.round(clamp(v,1,30))
+else current.qty=Math.round(clamp(v,0,200))
+setup()}
+for(const id of ['n','qty'])$(id).onchange=e=>setValue(id,e.target.value)
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setValue(b.dataset.step,+$(b.dataset.step).value + +b.dataset.d))
+$('all').onclick=()=>{slots.forEach(f=>f.qty=current.qty);setup()}
+for(const id of ['margin','gap'])$(id).onchange=e=>{state[id]=clamp(e.target.value,0,+e.target.max);setup()}
+;['w','h'].forEach((id,j)=>$(id).onchange=e=>{const i=state.kind,v=clamp(e.target.value,15,65);state.sizes[i][j]=v;if(i===0||i===3)state.sizes[i][1-j]=v;setup()})
+$('empty').onchange=e=>{state.empty=e.target.value;setup()}
+function view(v){document.body.classList.toggle('viewing',v);$('toView').setAttribute('aria-pressed',v);$('toEdit').setAttribute('aria-pressed',!v);scrollTo(0,0)}
+$('toEdit').onclick=()=>view(false)
+$('toView').onclick=()=>view(true)
+$('combine').onchange=e=>{state.combine=!!e.target.value
+state.pick??=names.map((_,i)=>i===state.kind||Object.values(state.frames).some(f=>f.i===i&&f.url))
+setup()}
+$('lines').onclick=()=>{state.lines=!state.lines;setup()}
+$('zoom').oninput=e=>{current.z=+e.target.value;render()}
+$('preview').onclick=e=>{const g=e.target.closest('[data-k]');if(g){state.kind=+g.dataset.i;state.index=+g.dataset.k;view(false);setup();$('sample').scrollIntoView({block:'center'})}}
+$('add').onclick=()=>$('pick').click()
+$('pick').onchange=async e=>{
+const i=state.kind,start=state.index,files=[...e.target.files].slice(0,30-start)
+let failed=0,k=start
+for(const file of files){
+try{
+const img=await createImageBitmap(file),c=document.createElement('canvas'),r=Math.min(1,1600/Math.max(img.width,img.height))
+c.width=Math.round(img.width*r);c.height=Math.round(img.height*r)
+const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);img.close()
+Object.assign(frameAt(i,k),{aspect:c.width/c.height,url:c.toDataURL('image/jpeg',.95),x:0,y:0,z:1});k++
+}catch{failed++}}
+state.counts[i]=Math.max(state.counts[i],k);e.target.value='';setup()
+if(failed)alert(failed+' file(s) could not be opened. Use JPG or PNG.')}
+$('clear').onclick=()=>{Object.assign(current,{url:'',z:1,x:0,y:0});setup()}
+const box=$('sample'),point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(box.getScreenCTM().inverse())
+box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);drag=point(e)}
+box.onpointermove=e=>{
+if(!drag||!current.url)return
+const p=point(e),[w,h,W,H]=dims(current)
+if(W-w>.001)current.x=Math.max(-1,Math.min(1,current.x+2*(p.x-drag.x)/(W-w)))
+if(H-h>.001)current.y=Math.max(-1,Math.min(1,current.y+2*(p.y-drag.y)/(H-h)))
+drag=p;render()}
+box.onlostpointercapture=()=>drag=null
+$('save').onclick=()=>{
+const root=document.documentElement.cloneNode(true)
+root.querySelector('body')?.classList.remove('viewing')
+for(const id of ['shapes','slots','sample','preview','mix'])root.querySelector('#'+id).replaceChildren()
+root.querySelector('#data').textContent=JSON.stringify(state).replace(/</g,'\\u003c')
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>',root.outerHTML],{type:'text/html'}));a.download='My-Keychains.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+setup()
+</script></html>
+
