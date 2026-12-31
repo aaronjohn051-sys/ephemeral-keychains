@@ -31,16 +31,39 @@ jobs:
             compileSdk 34
             defaultConfig {
               applicationId 'com.ephemeral.keychains'
-              minSdk 24
+              minSdk 26
               targetSdk 34
               versionCode 1
               versionName '1.0'
             }
           }
           EOF
+          R=android/app/src/main/res
+          mkdir -p $R/drawable $R/mipmap-anydpi-v26 $R/values
+          cat > $R/drawable/logo.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:pathData="M54,23a8,8 0,1 1,-0.1 0z" android:strokeColor="#FFFFFF" android:strokeWidth="4"/>
+            <path android:pathData="M43,38h22a7,7 0,0 1,7 7v28a7,7 0,0 1,-7 7h-22a7,7 0,0 1,-7 -7v-28a7,7 0,0 1,7 -7z" android:fillColor="#FFFFFF"/>
+            <path android:pathData="M54,70C45,64 42,59 42,54.5C42,48 50,46.5 54,52C58,46.5 66,48 66,54.5C66,59 63,64 54,70z" android:fillColor="#6236C9"/>
+          </vector>
+          EOF
+          cat > $R/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/brand"/>
+            <foreground android:drawable="@drawable/logo"/>
+          </adaptive-icon>
+          EOF
+          cat > $R/values/styles.xml <<'EOF'
+          <resources>
+            <color name="brand">#6236C9</color>
+            <style name="App" parent="@android:style/Theme.DeviceDefault.DayNight">
+              <item name="android:windowBackground">@color/brand</item>
+            </style>
+          </resources>
+          EOF
           cat > android/app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-            <application android:label="Keychain Inserts" android:theme="@android:style/Theme.DeviceDefault.DayNight">
+            <application android:label="Keychain Inserts" android:icon="@mipmap/ic_launcher" android:theme="@style/App">
               <activity android:name=".MainActivity" android:exported="true"
                 android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode">
                 <intent-filter>
